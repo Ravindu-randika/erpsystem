@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini ERP System</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+        }
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        nav {
+            display: flex;
+            background: #34495e;
+        }
+        nav button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #34495e;
+            color: white;
+            cursor: pointer;
+        }
+        nav button:hover {
+            background: #2c3e50;
+        }
+        .container {
+            padding: 20px;
+        }
+        .section {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .section.active {
+            display: block;
+        }
+        input, button {
+            padding: 8px;
+            margin: 5px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>Mini ERP System</h2>
+</header>
+
+<nav>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('products')">Products</button>
+    <button onclick="showSection('customers')">Customers</button>
+    <button onclick="showSection('orders')">Orders</button>
+</nav>
+
+<div class="container">
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="section active">
+        <h3>Dashboard</h3>
+        <p>Total Products: <span id="productCount">0</span></p>
+        <p>Total Customers: <span id="customerCount">0</span></p>
+        <p>Total Orders: <span id="orderCount">0</span></p>
+    </div>
+
+    <!-- Products -->
+    <div id="products" class="section">
+        <h3>Products</h3>
+        <input id="productName" placeholder="Product Name">
+        <input id="productPrice" placeholder="Price" type="number">
+        <button onclick="addProduct()">Add Product</button>
+
+        <table>
+            <thead>
+                <tr><th>Name</th><th>Price</th></tr>
+            </thead>
+            <tbody id="productTable"></tbody>
+        </table>
+    </div>
+
+    <!-- Customers -->
+    <div id="customers" class="section">
+        <h3>Customers</h3>
+        <input id="customerName" placeholder="Customer Name">
+        <button onclick="addCustomer()">Add Customer</button>
+
+        <table>
+            <thead>
+                <tr><th>Name</th></tr>
+            </thead>
+            <tbody id="customerTable"></tbody>
+        </table>
+    </div>
+
+    <!-- Orders -->
+    <div id="orders" class="section">
+        <h3>Orders</h3>
+        <input id="orderName" placeholder="Order Description">
+        <button onclick="addOrder()">Add Order</button>
+
+        <table>
+            <thead>
+                <tr><th>Description</th></tr>
+            </thead>
+            <tbody id="orderTable"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+    let customers = JSON.parse(localStorage.getItem("customers")) || [];
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function saveData() {
+        localStorage.setItem("products", JSON.stringify(products));
+        localStorage.setItem("customers", JSON.stringify(customers));
+        localStorage.setItem("orders", JSON.stringify(orders));
+        updateDashboard();
+    }
+
+    function updateDashboard() {
+        document.getElementById("productCount").innerText = products.length;
+        document.getElementById("customerCount").innerText = customers.length;
+        document.getElementById("orderCount").innerText = orders.length;
+    }
+
+    function addProduct() {
+        const name = productName.value;
+        const price = productPrice.value;
+        if (!name || !price) return;
+        products.push({ name, price });
+        productName.value = "";
+        productPrice.value = "";
+        renderProducts();
+        saveData();
+    }
+
+    function addCustomer() {
+        const name = customerName.value;
+        if (!name) return;
+        customers.push({ name });
+        customerName.value = "";
+        renderCustomers();
+        saveData();
+    }
+
+    function addOrder() {
+        const name = orderName.value;
+        if (!name) return;
+        orders.push({ name });
+        orderName.value = "";
+        renderOrders();
+        saveData();
+    }
+
+    function renderProducts() {
+        productTable.innerHTML = products.map(p => 
+            `<tr><td>${p.name}</td><td>${p.price}</td></tr>`
+        ).join("");
+    }
+
+    function renderCustomers() {
+        customerTable.innerHTML = customers.map(c => 
+            `<tr><td>${c.name}</td></tr>`
+        ).join("");
+    }
+
+    function renderOrders() {
+        orderTable.innerHTML = orders.map(o => 
+            `<tr><td>${o.name}</td></tr>`
+        ).join("");
+    }
+
+    renderProducts();
+    renderCustomers();
+    renderOrders();
+    updateDashboard();
+</script>
+
+</body>
+</html>
